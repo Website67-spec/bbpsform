@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BBPS Darlipali Admission Form</title>
+  <link rel="icon" type="image/png" href="bbpslogo.png">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #eaf3ff;
+      color: #003366;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #004c99;
+      color: white;
+      text-align: center;
+      padding: 20px 0;
+    }
+    header img {
+      height: 80px;
+      width: auto;
+      display: block;
+      margin: 0 auto 10px;
+    }
+    main {
+      max-width: 900px;
+      margin: 20px auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 20px 36px;
+    }
+    h2 {
+      text-align: center;
+      color: #004c99;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: 600;
+      color: #033a66;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #99c2ff;
+      border-radius: 6px;
+      margin-top: 6px;
+      font-size: 1em;
+    }
+    .two-col{display:flex;gap:12px}
+    .two-col .col{flex:1}
+    button {
+      background-color: #004c99;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 1em;
+      margin-top: 18px;
+      cursor: pointer;
+    }
+    button.ghost{background:transparent;color:#004c99;border:1px solid #cfe6ff}
+    button:hover {background-color: #0066cc}
+    .note{background:#f0f8ff;padding:10px;border-left:4px solid #99c2ff;margin-top:12px;border-radius:6px}
+    .error{color:#b00020;font-size:0.95em;margin-top:6px}
+    .small{font-size:0.9em;color:#325a87}
+    footer{font-size:0.9em;color:#22507a;text-align:center;margin-top:14px}
+    @media(max-width:720px){.two-col{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header>
+    <img src="bbpslogo.png" alt="BBPS Logo">
+    <h1>Bal Bharati Public School Darlipali</h1>
+    <p>Admission Form (Classes 1 - 10)</p>
+  </header>
+
+  <main>
+    <!-- IMPORTANT: This form is a demo. For production, always use HTTPS and server-side validation. -->
+    <form id="admissionForm">
+      <h2>Student Information</h2>
+
+      <label for="studentName">Full Name *</label>
+      <input type="text" id="studentName" name="studentName" required>
+
+      <div class="two-col">
+        <div class="col">
+          <label for="dob">Date of Birth *</label>
+          <input type="date" id="dob" name="dob" required>
+        </div>
+        <div class="col">
+          <label for="classApplying">Class Applying For *</label>
+          <select id="classApplying" name="classApplying" required>
+            <option value="">Select Class</option>
+            <script>for(let i=1;i<=10;i++) document.write(`<option value="${i}">Class ${i}</option>`)</script>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section note">
+        <strong>Account for application access:</strong>
+        <p class="small">Enter a parent/guardian email and create a password. For security, the form hashes the password in the browser using SHA-256 — only the hash is stored or sent. <strong>Passwords are never emailed back in plain text.</strong></p>
+      </div>
+
+      <label for="parentEmail">Parent / Guardian Email *</label>
+      <input type="email" id="parentEmail" name="parentEmail" required value="">
+
+      <div class="two-col">
+        <div class="col">
+          <label for="password">Create Password *</label>
+          <input type="password" id="password" name="password" minlength="8" placeholder="At least 8 characters" required>
+        </div>
+        <div class="col">
+          <label for="passwordConfirm">Confirm Password *</label>
+          <input type="password" id="passwordConfirm" name="passwordConfirm" minlength="8" required>
+        </div>
+      </div>
+      <div id="pwdErr" class="error" style="display:none"></div>
+
+      <div class="form-section">
+        <h2>Parent / Guardian Information</h2>
+        <label for="parentName">Parent/Guardian Name *</label>
+        <input type="text" id="parentName" name="parentName" required>
+
+        <label for="phone">Contact Number *</label>
+        <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" placeholder="10-digit number" required>
+
+        <label for="address">Residential Address *</label>
+        <textarea id="address" name="address" rows="3" required></textarea>
+      </div>
+
+      <div class="form-section">
+       
+      <div style="display:flex;gap:10px;align-items:center;margin-top:18px">
+        <button type="submit">Submit Application</button>
+        <button type="button" class="ghost" id="saveDraft">Save Draft (Local)</button>
+        <div style="margin-left:auto" class="small">Form version: <strong>BBPS-Darlipali-v2</strong></div>
+      </div>
+
+    </form>
+
+    <div id="result" style="display:none;margin-top:16px"></div>
+
+    <footer>
+      For production use: implement HTTPS, server-side validation, and secure file handling on the server.
+    </footer>
+  </main>
+
+  <script>
+    // Helper: convert ArrayBuffer to hex
+    function bufToHex(buffer){
+      const bytes = new Uint8Array(buffer);
+      return Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+
+    async function sha256Hex(str){
+      const enc = new TextEncoder();
+      const data = enc.encode(str);
+      const hash = await crypto.subtle.digest('SHA-256', data);
+      return bufToHex(hash);
+    }
+
+    const form = document.getElementById('admissionForm');
+    const pwdErr = document.getElementById('pwdErr');
+    const resultEl = document.getElementById('result');
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      pwdErr.style.display = 'none';
+      // password check
+      const pwd = document.getElementById('password').value;
+      const pwdConfirm = document.getElementById('passwordConfirm').value;
+      if(pwd.length < 8){pwdErr.textContent = 'Password must be at least 8 characters.'; pwdErr.style.display='block'; return}
+      if(pwd !== pwdConfirm){pwdErr.textContent = 'Passwords do not match.'; pwdErr.style.display='block'; return}
+
+      // hash password
+      const hash = await sha256Hex(pwd);
+
+      // gather form data
+      const data = {
+        formVersion: 'BBPS-Darlipali-v2',
+        studentName: document.getElementById('studentName').value.trim(),
+        dob: document.getElementById('dob').value,
+        classApplying: document.getElementById('classApplying').value,
+        parentEmail: document.getElementById('parentEmail').value.trim(),
+        passwordHash: hash, // store/send only hash
+        parentName: document.getElementById('parentName').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        createdAt: new Date().toISOString()
+      };
+
+      // Note: files are not uploaded by this demo. For demo, we'll keep filenames only.
+      const photo = document.getElementById('photo').files[0];
+      const birth = document.getElementById('birthCert').files[0];
+      if(photo) data.photoName = photo.name; if(birth) data.birthName = birth.name;
+
+      // store draft in localStorage (keyed)
+      const key = 'bbps_darlipali_app_' + Date.now();
+      localStorage.setItem(key, JSON.stringify(data));
+
+      // show result to user (no password shown)
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = `<div class="note"><strong>Application stored locally (demo):</strong><div class="small">Key: ${key}</div><pre style="white-space:pre-wrap">${JSON.stringify(data,null,2)}</pre></div>`;
+
+      // clear password fields
+      document.getElementById('password').value='';
+      document.getElementById('passwordConfirm').value='';
+
+      // OPTIONAL: POST to server endpoint if you have one (example commented):
+      /*
+      fetch('https://your-server.example.com/api/admissions',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(data)
+      }).then(r=>r.json()).then(res=>console.log(res)).catch(err=>console.error(err));
+      */
+
+      alert('Application processed locally. For real submissions, integrate with a secure server.');
+    });
+
+    document.getElementById('saveDraft').addEventListener('click', ()=>{
+      // same gather but no password required
+      const draft = {
+        studentName: document.getElementById('studentName').value.trim(),
+        dob: document.getElementById('dob').value,
+        classApplying: document.getElementById('classApplying').value,
+        parentEmail: document.getElementById('parentEmail').value.trim(),
+        parentName: document.getElementById('parentName').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        savedAt: new Date().toISOString()
+      };
+      localStorage.setItem('bbps_darlipali_draft', JSON.stringify(draft));
+      alert('Draft saved in localStorage (key: bbps_darlipali_draft)');
+    });
+  </script>
+</body>
+</html>
